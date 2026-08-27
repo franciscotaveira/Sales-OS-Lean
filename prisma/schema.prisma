@@ -1,0 +1,284 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum LeadStage {
+  NOVO
+  CONTATADO
+  QUALIFICADO
+  AGENDADO
+  FECHADO
+  PERDIDO
+}
+
+enum LeadOrigin {
+  INSTAGRAM_AD
+  INDICACAO
+  ORGANICO
+  SALAO_PARCEIRO
+  WHATSAPP_ORGANICO
+}
+
+enum ServiceType {
+  EXPRESS
+  PREMIUM
+  LUXO
+  NAO_DEFINIDO
+}
+
+enum CallType {
+  ENTRADA
+  SAIDA
+}
+
+enum CallStatus {
+  CONCLUIDA
+  PERDIDA
+  OCUPADO
+  NAO_ATENDIDA
+}
+
+enum TemplateCategory {
+  MARKETING
+  UTILITY
+  AUTHENTICATION
+}
+
+enum TemplateStatus {
+  DRAFT
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+enum WebhookEventType {
+  MESSAGE_RECEIVED
+  MESSAGE_SENT
+  MESSAGE_DELIVERED
+  MESSAGE_READ
+  TEMPLATE_SENT
+  TEMPLATE_DELIVERED
+  TEMPLATE_READ
+  CALL_STARTED
+  CALL_ENDED
+  CALL_RECORDING_READY
+  AGENT_HANDOFF
+  LEAD_STAGE_CHANGED
+  NPS_RECEIVED
+}
+
+enum WebhookStatus {
+  PENDING
+  PROCESSING
+  COMPLETED
+  FAILED
+}
+
+model User {
+  id            String    @id @default(cuid())
+  name          String?
+  email         String    @unique
+  emailVerified DateTime?
+  passwordHash  String?
+  image         String?
+  role          String    @default("VENDEDOR")
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  leads         Lead[]    @relation("LeadVendedor")
+  calls         Call[]    @relation("CallVendedor")
+  accounts      Account[]
+  sessions      Session[]
+}
+
+model Account {
+  id                String  @id @default(cuid())
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String? @db.Text
+  access_token      String? @db.Text
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String? @db.Text
+  session_state     String?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+}
+
+model Session {
+  id           String   @id @default(cuid())
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model VerificationToken {
+  identifier String
+  token      String   @unique
+  expires    DateTime
+
+  @@unique([identifier, token])
+}
+
+model Lead {
+  id                String      @id @default(cuid())
+  nome              String
+  telefone          String      @unique
+  origem            LeadOrigin
+  etapa             LeadStage   @default(NOVO)
+  servico           ServiceType @default(NAO_DEFINIDO)
+  dataAgendamento   DateTime?
+  valor             Int?        // Em centavos
+  ultimaInteracao   DateTime    @default(now())
+  transcricaoLigacao String?    @db.Text
+  analiseIA         Json?
+  proximaAcao       String?
+  tags              String[]
+  createdAt         DateTime    @default(now())
+  updatedAt         DateTime    @updatedAt
+  vendedorId        String?
+  vendedor          User?       @relation("LeadVendedor", fields: [vendedorId], references: [id])
+  calls             Call[]
+  webhookEvents     WebhookEvent[]
+
+  @@index([etapa])
+  @@index([origem])
+  @@index([vendedorId])
+  @@index([dataAgendamento])
+  @@index([createdAt])
+}
+
+model Call {
+  id              String     @id @default(cuid())
+  leadId          String
+  lead            Lead       @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  clienteNome     String
+  clienteTelefone String
+  dataHora        DateTime
+  duracao         Int        // Segundos
+  tipo            CallType
+  status          CallStatus
+  recordingUrl    String?
+  transcricao     String?    @db.Text
+  analise         Json?
+  vendedorId      String
+  vendedor        User       @relation("CallVendedor", fields: [vendedorId], references: [id])
+  createdAt       DateTime   @default(now())
+
+  @@index([leadId])
+  @@index([vendedorId])
+  @@index([dataHora])
+  @@index([status])
+}
+
+model Template {
+  id              String            @id @default(cuid())
+  name            String            @unique
+  category        TemplateCategory
+  language        String            @default("pt_BR")
+  headerType      String?           // TEXT, IMAGE, VIDEO, DOCUMENT, LOCATION
+  headerContent   String?
+  body            String            @db.Text
+  footer          String?
+  buttons         Json?             // Array de botões
+  variables       Json              // Array de TemplateVariable
+  status          TemplateStatus    @default(DRAFT)
+  rejectionReason String?
+  lastUsedAt      DateTime?
+  createdAt       DateTime          @default(now())
+  updatedAt       DateTime          @updatedAt
+
+  @@index([category])
+  @@index([status])
+}
+
+model AgentConfig {
+  id              String  @id @default(cuid())
+  nome            String
+  personaTom      String  @default("AMIGAVEL")
+  customPrompt    String? @db.Text
+  emojis          Boolean @default(true)
+  emojiFrequency  String  @default("MEDIA")
+  saudacaoInicial String  @db.Text
+  mensagemNaoEntendi String @db.Text
+  horarioInicio   String  @default("08:00")
+  horarioFim      String  @default("19:00")
+  diasSemana      Int[]   @default([1,2,3,4,5])
+  timezone        String  @default("America/Sao_Paulo")
+  faqs            Json    @default("[]") // Array de FAQItem
+  handoffRules    Json    @default("[]") // Array de HandoffRule
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+}
+
+model FAQItem {
+  id         String   @id @default(cuid())
+  pergunta   String
+  resposta   String   @db.Text
+  tags       String[]
+  prioridade Int      @default(0)
+  ativo      Boolean  @default(true)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+}
+
+model HandoffRule {
+  id                 String   @id @default(cuid())
+  condicao           String   // PALAVRA_CHAVE, INTENCAO, SCORE_BAIXO, TOPICO_PROIBIDO
+  valor              String
+  atribuirPara       String   // VENDEDOR_ESPECIFICO, EQUIPE, FILA
+  vendedorId         String?
+  mensagemTransicao  String
+  tags               String[]
+  prioridade         Int      @default(0)
+  ativo              Boolean  @default(true)
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+}
+
+model WebhookEvent {
+  id        String           @id @default(cuid())
+  type      WebhookEventType
+  payload   Json
+  meta      Json             // phoneNumberId, wabaId, messageId, callId, leadId
+  leadId    String?
+  lead      Lead?            @relation(fields: [leadId], references: [id], onDelete: SetNull)
+  receivedAt DateTime        @default(now())
+  processedAt DateTime?
+  status    WebhookStatus    @default(PENDING)
+  retryCount Int             @default(0)
+  error     String?
+
+  @@index([type])
+  @@index([status])
+  @@index([receivedAt])
+  @@index([leadId])
+}
+
+model AppSettings {
+  id              String   @id @default("singleton")
+  metaPhoneNumberId String?
+  metaAccessToken   String? @db.Text
+  metaWebhookUrl    String?
+  notionApiKey      String? @db.Text
+  notionDatabaseId  String?
+  assemblyAiApiKey  String? @db.Text
+  openAiApiKey      String? @db.Text
+  anthropicApiKey   String? @db.Text
+  wsUrl             String?
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+}
