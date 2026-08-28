@@ -26,14 +26,27 @@ Nenhuma alteração de runtime, credencial, WABA, envio ou CAPI foi feita.
 
 - [x] 1. Fechar o build completo do Next em ambiente controlado.
   → `pnpm build` `EXIT=0`; evidência `docs/evidence/sessions/2026-08-27-onda-1-build.md`.
-- [x] 2. Trocar `x-lab-actor-id` por sessão/JWT oficial antes de qualquer ambiente além do Lab.
-  → identidade derivada de JWT NextAuth verificado (HS256), caminho Lab atrás de gate; evidência `docs/evidence/sessions/2026-08-27-onda-1-item2-auth.md`.
+- [~] 2. Trocar `x-lab-actor-id` por sessão/JWT oficial antes de qualquer ambiente além do Lab.
+  → identidade transitória por JWT NextAuth verificado (HS256), restrita ao Lab. Só fecha com cutover direto para Supabase Auth e zero caminhos promovíveis que aceitem NextAuth; evidência parcial `docs/evidence/sessions/2026-08-27-onda-1-item2-auth.md`.
 - [x] 3. Portar do SOS apenas contratos/adaptadores necessários (revisão de tenancy, idempotência, ownership).
   → `SessionClaims` + `deriveIdentity`; api `19 passed | 1 skipped`, typecheck e build verdes; evidência `docs/evidence/sessions/2026-08-27-onda-1-item3-api.md`.
-- [x] 4. Conectar Haven só em modo observador (sem reconfigurar WABA, sem enviar, sem CAPI).
-  → `packages/haven-observer` sem métodos de envio; evidência `docs/evidence/sessions/2026-08-27-onda-1-item4-haven-observer.md`.
+- [~] 4. Preparar Haven em modo observador (sem reconfigurar WABA, sem enviar, sem CAPI).
+  → `packages/haven-observer` implementado sem métodos de envio, usando memória/console. Não existe conexão real com número, webhook, WABA ou tráfego Haven; evidência parcial `docs/evidence/sessions/2026-08-27-onda-1-item4-haven-observer.md`.
 
 Nenhum item promoveu além do Lab. Toda promoção continua gated por autorização explícita + evidência de Lab.
+
+## Specs de execução registados (blockers / tarefas de Lab)
+
+Derivados da revisão crítica `SOS-SALES/docs/audits/SALES_OS_LEAN_MASTER_CONSTRUCTION_REVIEW_2026-08-27.md` e dos ADRs 0001/0002 (ambos `Accepted`, 28 Ago 2026). **Draft, read-only, escopo Lab.** Nenhum autoriza `GO ONDA 1`, WABA/produção ou implementação; cada um só avança com autorização explícita + evidência de Lab.
+
+- [ ] **SPEC 0001 — Cutover de autenticação para Supabase Auth (Lab)** → `docs/specs/0001-supabase-auth-cutover-lab.md` (origem ADR 0001).
+  - Fecha o critério de retirada em falta do item 2 (auth transitória HS256): substituir emissor NextAuth por Supabase Auth como fonte de verdade única, preservando `SessionClaims` + `deriveIdentity`.
+  - Gate falsificável: critério de retirement da §4 (P0 verdes com token Supabase real, casos negativos, membership persistida, **zero caminhos promovíveis NextAuth**, cobertura ≥ 80% no escopo auth — fecha lacuna #5 nesse escopo).
+  - Independente da SPEC 0002 (ADR 0002: "não bloqueia o cutover de autenticação"). Pode correr em paralelo.
+- [ ] **SPEC 0002 — Protocolo de handoff / epoch / fencing (Lab)** → `docs/specs/0002-handoff-epoch-fencing-lab.md` (origem ADR 0002).
+  - Materializa o handoff subespecificado (risco #2): um só owner por `phone_number_id`, `ownership_epoch` monotónico, fencing de workers stale, rollback com epoch novo.
+  - Fecha lacuna #7: precedência **epoch primeiro, generation depois**. Gate: 7 cenários P0 no Lab (fixtures + observer Haven, `CAPI_MODE=disabled`), cobertura ≥ 80% (fecha lacuna #5 nesse escopo).
+  - Dependências ainda abertas como blockers: #3 (supersession CAPI) antes de `CAPI_TEST`; #4 (separação de planos de dados) antes de piloto real.
 
 ## Limites ativos (não violar)
 
@@ -41,6 +54,7 @@ Nenhum item promoveu além do Lab. Toda promoção continua gated por autorizaç
 - Proibido enviar mensagem, criar template, disparar CAPI ou alterar campanhas.
 - Qualquer mudança de WABA/produção depende de autorização explícita e evidência de Lab.
 - `x-organization-id` só nomeia escopo; não autentica em produção.
+- Estas specs são documentação: implementá-las exige autorização explícita + evidência de Lab + `GO ONDA 1`. Nenhum está em vigor.
 
 ## Primeiro passo da próxima sessão
 
