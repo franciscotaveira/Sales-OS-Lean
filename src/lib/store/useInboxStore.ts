@@ -43,8 +43,8 @@ interface InboxState {
   removeConversation: (id: string) => void;
   setActiveConversation: (id: string | null) => void;
   markAsRead: (id: string) => void;
-  addOptimisticMessage: (conversationId: string, message: InboxState['optimisticMessages'] extends Map<string, infer V> ? V[0] : never) => void;
-  updateOptimisticMessage: (conversationId: string, messageId: string, data: Partial<InboxState['optimisticMessages'] extends Map<string, infer V> ? V[0] : never>) => void;
+  addOptimisticMessage: (conversationId: string, message: InboxState['optimisticMessages'] extends Map<string, Array<infer M>> ? M : never) => void;
+  updateOptimisticMessage: (conversationId: string, messageId: string, data: Partial<InboxState['optimisticMessages'] extends Map<string, Array<infer M>> ? M : never>) => void;
   confirmMessage: (conversationId: string, tempId: string, realId: string) => void;
   setFilters: (filters: Partial<InboxState['filters']>) => void;
   resetFilters: () => void;

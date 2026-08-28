@@ -1,7 +1,8 @@
 'use client';
 
 import { cn } from '@/lib/utils/helpers';
-import { useState, useEffect } from 'react';
+import * as React from 'react';
+import { Fragment, useEffect, useState } from 'react';
 import { X, User, Phone, Calendar, Tag, Star, AlertCircle, CheckCircle } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
@@ -150,7 +151,7 @@ export function LeadForm({ lead, onClose, onSubmit }: LeadFormProps) {
               { num: 2, label: 'Qualificação', desc: 'Serviço, agendamento, valor' },
               { num: 3, label: 'Finalizar', desc: 'Vendedor, ações, tags' },
             ].map((s, i) => (
-              <React.Fragment key={s.num}>
+              <Fragment key={s.num}>
                 <div className="flex flex-col items-center">
                   <div className={cn(
                     'relative flex h-10 w-10 items-center justify-center rounded-full text-sm font-medium transition-colors',
@@ -177,7 +178,7 @@ export function LeadForm({ lead, onClose, onSubmit }: LeadFormProps) {
                     step > i + 1 ? 'bg-brand-600' : 'bg-slate-200 dark:bg-slate-700'
                   )} />
                 )}
-              </React.Fragment>
+              </Fragment>
             ))}
           </div>
         </div>
@@ -341,19 +342,12 @@ export function LeadForm({ lead, onClose, onSubmit }: LeadFormProps) {
               <Separator className="my-4" />
               
               <DialogFooter>
-                <Button type="button" variant="outline" onClick={handleBack} disabled={step === 1}>
+                <Button type="button" variant="outline" onClick={handleBack}>
                   Voltar
                 </Button>
-                {step < 3 ? (
-                  <Button type="button" onClick={handleNext} disabled={isSubmitting}>
-                    Próximo
-                    <svg className="h-4 w-4 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" /></svg>
-                  </Button>
-                ) : (
-                  <Button type="submit" disabled={isSubmitting} className="ml-auto">
-                    {isSubmitting ? 'Salvando...' : lead ? 'Atualizar' : 'Criar Lead'}
-                  </Button>
-                )}
+                <Button type="submit" disabled={isSubmitting} className="ml-auto">
+                  {isSubmitting ? 'Salvando...' : lead ? 'Atualizar' : 'Criar Lead'}
+                </Button>
               </DialogFooter>
             </div>
           )}

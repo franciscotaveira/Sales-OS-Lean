@@ -79,6 +79,7 @@ export interface CallAnalysis {
   coachingDica: string;
   palavrasChave: string[];
   analyzedAt: string;
+  transcricao?: string;
 }
 
 export interface Template {
@@ -205,6 +206,8 @@ export interface CallFilters {
   search?: string;
   page?: number;
   limit?: number;
+  sortBy?: string;
+  sortOrder?: 'asc' | 'desc';
 }
 
 export interface DashboardStats {

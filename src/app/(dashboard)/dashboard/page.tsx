@@ -1,5 +1,7 @@
 'use client';
 
+import * as React from 'react';
+
 import { KanbanBoard } from '@/components/pipeline/KanbanBoard';
 import { KPICards, mockStats } from '@/components/dashboard/KPICards';
 import { DashboardLayout } from '@/components/layout/DashboardLayout';
@@ -164,8 +166,8 @@ export default function DashboardPage() {
                       const getActivityText = () => {
                         switch (activity.type) {
                           case 'lead_created': return `Novo lead: <strong>${activity.leadName}</strong> (${activity.origin})`;
-                          case 'stage_changed': return `<strong>${activity.leadName}</strong> movido de ${stageBadges[activity.fromStage]?.label} para <strong>${stageBadges[activity.toStage]?.label}</strong>`;
-                          case 'call_completed': return `Ligação concluída com <strong>${activity.leadName}</strong> • ${formatDuration(activity.duration)} • Score: ${activity.score}/10`;
+                          case 'stage_changed': return `<strong>${activity.leadName}</strong> movido de ${activity.fromStage ? stageBadges[activity.fromStage]?.label : '—'} para <strong>${activity.toStage ? stageBadges[activity.toStage]?.label : '—'}</strong>`;
+                          case 'call_completed': return `Ligação concluída com <strong>${activity.leadName}</strong> • ${formatDuration(activity.duration ?? 0)} • Score: ${activity.score}/10`;
                           case 'template_sent': return `Template <strong>${activity.template}</strong> enviado para <strong>${activity.leadName}</strong>`;
                           case 'nps_received': return `<strong>${activity.leadName}</strong> avaliou com nota ${activity.score}/10`;
                           default: return 'Atividade';

@@ -1,6 +1,6 @@
 'use client';
 
-import { formatRelativeTime, formatPhone, cn } from '@/lib/utils/helpers';
+import { formatRelativeTime, formatPhone, formatTime, cn } from '@/lib/utils/helpers';
 import { Avatar, AvatarGroup } from '@/components/ui/Avatar';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
@@ -13,11 +13,17 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/Card';
 import { Separator } from '@/components/ui/Separator';
 import { Label } from '@/components/ui/Label';
-import { Search, MessageSquare, Send, Paperclip, Mic, Smile, MoreVertical, Check, CheckCheck, Clock, Bell, Flag, Archive, Trash2, UserPlus, Phone, Video, MapPin, Image, FileText, Star } from 'lucide-react';
+import { Search, MessageSquare, Send, Paperclip, Mic, Smile, MoreVertical, Check, CheckCheck, Clock, Bell, Flag, Archive, Trash2, UserPlus, Phone, Video, MapPin, Image, FileText, Star, Calendar } from 'lucide-react';
 import { useState, useMemo, useRef, useEffect } from 'react';
 import type { Lead } from '@/lib/types';
 
-const MOCK_CONVERSATIONS = [
+type ConversationChannel = 'WHATSAPP' | 'INSTAGRAM' | 'MESSENGER';
+
+const MOCK_CONVERSATIONS: Array<{
+  id: string; contactName: string; contactPhone: string; contactAvatar: string | null; lastMessage: string; lastMessageAt: string;
+  unreadCount: number; assigneeId: string; assigneeName: string; tags: string[]; channel: ConversationChannel; status: 'OPEN' | 'PENDING' | 'RESOLVED';
+  messages: Array<{ id: string; content: string; type: string; direction: 'inbound' | 'outbound'; status: 'read' | 'delivered'; timestamp: string }>;
+}> = [
   {
     id: 'conv_1',
     contactName: 'Maria Silva',
@@ -101,7 +107,7 @@ const TEMPLATES = [
   { id: 'tpl_4', name: 'pos_venda_nps', category: 'UTILITY', variables: ['nome', 'servico'] },
 ];
 
-export function InboxPage() {
+export default function InboxPage() {
   const [activeTab, setActiveTab] = useState<'all' | 'mine' | 'unread' | 'pending'>('all');
   const [selectedConversation, setSelectedConversation] = useState<typeof MOCK_CONVERSATIONS[0] | null>(MOCK_CONVERSATIONS[0]);
   const [searchQuery, setSearchQuery] = useState('');
@@ -202,7 +208,7 @@ export function InboxPage() {
       </div>
       
       {/* Tabs */}
-      <Tabs value={activeTab} onValueChange={setActiveTab} className="px-4 border-b border-border">
+      <Tabs value={activeTab} onValueChange={(value) => setActiveTab(value as typeof activeTab)} className="px-4 border-b border-border">
         <TabsList className="grid w-full grid-cols-4 bg-transparent p-0">
           <TabsTrigger value="all">Todas <Badge variant="secondary" className="ml-1">{MOCK_CONVERSATIONS.length}</Badge></TabsTrigger>
           <TabsTrigger value="mine">Minhas <Badge variant="secondary" className="ml-1">{MOCK_CONVERSATIONS.filter(c => c.assigneeId === 'user_1').length}</Badge></TabsTrigger>

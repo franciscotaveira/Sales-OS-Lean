@@ -1,6 +1,6 @@
 'use client';
 
-import { formatDate, formatTime, formatDuration, formatRelativeTime, cn } from '@/lib/utils/helpers';
+import { formatDate, formatDateTime, formatDuration, formatPhone, formatRelativeTime, formatTime, cn } from '@/lib/utils/helpers';
 import { Badge, callStatusBadges } from '@/components/ui/Badge';
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
@@ -12,7 +12,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/Tabs';
 import { ScrollArea } from '@/components/ui/ScrollArea';
 import { Download, Filter, Play, Pause, Volume2, VolumeX, Search, RefreshCw } from 'lucide-react';
-import { useState, useMemo } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import type { Call, CallFilters, CallStatus, CallAnalysis } from '@/lib/types';
 
 const STATUS_CONFIG: Record<CallStatus, { variant: 'success' | 'destructive' | 'warning' | 'secondary'; label: string }> = {
@@ -100,7 +100,7 @@ const MOCK_CALLS: Call[] = [
   },
 ];
 
-export function CallsPage() {
+export default function CallsPage() {
   const [calls] = useState(MOCK_CALLS);
   const [filters, setFilters] = useState<CallFilters>({});
   const [selectedCall, setSelectedCall] = useState<Call | null>(null);
@@ -432,5 +432,3 @@ function CallAnalysisCard({ analysis }: { analysis: CallAnalysis }) {
     </div>
   );
 }
-
-import { useRef } from 'react';

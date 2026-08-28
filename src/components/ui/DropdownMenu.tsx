@@ -1,3 +1,4 @@
+import * as React from 'react';
 import { cn } from '@/lib/utils/helpers';
 import * as DropdownMenuPrimitive from '@radix-ui/react-dropdown-menu';
 import { Check, ChevronRight, Circle } from 'lucide-react';
@@ -66,7 +67,7 @@ DropdownMenuContent.displayName = DropdownMenuPrimitive.Content.displayName;
 const DropdownMenuItem = React.forwardRef<
   React.ElementRef<typeof DropdownMenuPrimitive.Item>,
   React.ComponentPropsWithoutRef<typeof DropdownMenuPrimitive.Item> & { inset?: boolean; shortcut?: string }
->(({ className, inset, shortcut, onSelect, ...props }, ref) => (
+>(({ className, inset, shortcut, onSelect, children, ...props }, ref) => (
   <DropdownMenuPrimitive.Item
     ref={ref}
     className={cn(

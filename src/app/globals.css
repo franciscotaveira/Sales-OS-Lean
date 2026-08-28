@@ -190,12 +190,12 @@
 }
 
 /* Pipeline stage colors */
-.stage-novo { @apply border-l-3 border-blue-500; }
-.stage-contatado { @apply border-l-3 border-sky-500; }
-.stage-qualificado { @apply border-l-3 border-amber-500; }
-.stage-agendado { @apply border-l-3 border-violet-500; }
-.stage-fechado { @apply border-l-3 border-brand-500; }
-.stage-perdido { @apply border-l-3 border-rose-500; }
+.stage-novo { border-left-width: 3px; @apply border-blue-500; }
+.stage-contatado { border-left-width: 3px; @apply border-sky-500; }
+.stage-qualificado { border-left-width: 3px; @apply border-amber-500; }
+.stage-agendado { border-left-width: 3px; @apply border-violet-500; }
+.stage-fechado { border-left-width: 3px; @apply border-brand-500; }
+.stage-perdido { border-left-width: 3px; @apply border-rose-500; }
 
 /* Status badges */
 .badge-novo { @apply bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-200; }

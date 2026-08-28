@@ -20,6 +20,10 @@ export function formatCurrencyRaw(value: number): string {
   }).format(value);
 }
 
+export function formatNumber(value: number): string {
+  return new Intl.NumberFormat('pt-BR').format(value);
+}
+
 export function formatPhone(phone: string): string {
   const cleaned = phone.replace(/\D/g, '');
   if (cleaned.length === 11) {

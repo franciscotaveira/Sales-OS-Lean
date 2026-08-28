@@ -107,7 +107,9 @@ export const usePipelineStore = create<PipelineState>()(
         set((state) => {
           const stageLeads = state.leads.filter((l) => l.etapa === stage);
           const otherLeads = state.leads.filter((l) => l.etapa !== stage);
-          const reordered = leadIds.map((id) => stageLeads.find((l) => l.id === id)).filter(Boolean);
+          const reordered = leadIds
+            .map((id) => stageLeads.find((lead) => lead.id === id))
+            .filter((lead): lead is Lead => Boolean(lead));
           return { leads: [...otherLeads, ...reordered] };
         }),
     }),

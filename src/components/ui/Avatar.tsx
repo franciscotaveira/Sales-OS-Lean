@@ -1,3 +1,4 @@
+import * as React from 'react';
 import { cn } from '@/lib/utils/helpers';
 
 interface AvatarProps extends React.HTMLAttributes<HTMLDivElement> {
@@ -118,10 +119,9 @@ export const AvatarGroup = React.forwardRef<HTMLDivElement, React.HTMLAttributes
             className={cn(
               'flex items-center justify-center font-medium border-2 border-white dark:border-slate-900',
               sizeClasses[size],
-              shape === 'circle' ? 'rounded-full' : 'rounded-lg',
+              'rounded-full',
               'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400'
             )}
-            size={size}
           >
             +{remaining}
           </div>

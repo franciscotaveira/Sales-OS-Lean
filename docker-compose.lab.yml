@@ -1,0 +1,68 @@
+services:
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile.lab.web
+    environment:
+      APP_ENV: lab
+      NEXT_PUBLIC_APP_ENV: lab
+      NEXT_PUBLIC_API_BASE_URL: http://localhost:4335
+      OUTBOUND_MODE: stub
+      CAPI_MODE: disabled
+      META_INTEGRATIONS_ENABLED: "false"
+      DATABASE_APP_URL: postgresql://lean_app:lean_app@postgres:5432/sales_os_lean
+      DATABASE_URL: postgresql://lean:lean@postgres:5432/sales_os_lean?schema=public
+      REDIS_URL: redis://redis:6379
+    ports:
+      - "3000:3000"
+    depends_on:
+      api:
+        condition: service_started
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile.lab.api
+    environment:
+      APP_ENV: lab
+      PORT: 4335
+      CORS_ORIGIN: http://localhost:3000
+      OUTBOUND_MODE: stub
+      CAPI_MODE: disabled
+      META_INTEGRATIONS_ENABLED: "false"
+    ports:
+      - "4335:4335"
+
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: lean
+      POSTGRES_PASSWORD: lean
+      POSTGRES_DB: sales_os_lean
+    ports:
+      - "5433:5432"
+    volumes:
+      # Local-only compatibility layer for exercising Supabase-style RLS.
+      # It is never mounted in a remote database or production environment.
+      - ./docker/postgres/init:/docker-entrypoint-initdb.d:ro
+      - ./supabase/migrations:/migrations:ro
+      - ./supabase/tests:/tests:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U lean -d sales_os_lean"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6380:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
