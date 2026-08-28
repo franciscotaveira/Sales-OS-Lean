@@ -90,6 +90,11 @@ model User {
   passwordHash  String?
   image         String?
   role          String    @default("VENDEDOR")
+  // Escopo de tenant (Lab-only). Nullable e sem default: quando ausente, o
+  // claim `orgId` é omitido do JWT e a API deve rejeitar fora do Lab
+  // (fail-closed). NUNCA semear com um tenant id real. Ver
+  // docs/contracts/JWT_IDENTITY_CONTRACT.md.
+  organizationId String?
   createdAt     DateTime  @default(now())
   updatedAt     DateTime  @updatedAt
   leads         Lead[]    @relation("LeadVendedor")

@@ -1,5 +1,7 @@
 'use client';
 
+import * as React from 'react';
+
 import { cn } from '@/lib/utils/helpers';
 import { useTheme } from 'next-themes';
 import { Bell, Search, Sun, Moon, Monitor, LogOut, User, Cog, HelpCircle } from 'lucide-react';
@@ -10,6 +12,7 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSepara
 import { Input } from '@/components/ui/Input';
 import { Separator } from '@/components/ui/Separator';
 import { useRouter } from 'next/navigation';
+import Link from 'next/link';
 
 export function Header() {
   const { theme, setTheme } = useTheme();

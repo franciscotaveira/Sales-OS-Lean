@@ -5,7 +5,7 @@ import { useDndContext, DragOverlay } from '@dnd-kit/core';
 import { Avatar } from '@/components/ui/Avatar';
 import { Badge, stageBadges, serviceBadges, originBadges } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
-import { MoreHorizontal, Phone, MessageSquare, Calendar, ArrowRight, ExternalLink, Copy, Trash2, Edit2, Duplicate } from 'lucide-react';
+import { MoreHorizontal, Phone, MessageSquare, Calendar, ArrowRight, ExternalLink, Copy, Trash2, Edit2 } from 'lucide-react';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/DropdownMenu';
 import { formatCurrency, formatPhone, formatRelativeTime, getInitials, getColorFromString } from '@/lib/utils/helpers';
 import type { Lead, LeadStage } from '@/lib/types';
@@ -18,7 +18,8 @@ interface LeadCardProps {
 }
 
 export function LeadCard({ lead, onClick, onDragStart, onDragEnd }: LeadCardProps) {
-  const { isDragging } = useDndContext();
+  const { active } = useDndContext();
+  const isDragging = active?.id === lead.id;
   const stageConfig = stageBadges[lead.etapa] || { variant: 'default', label: lead.etapa };
   const serviceConfig = serviceBadges[lead.servico] || { variant: 'secondary', label: lead.servico };
   const originConfig = originBadges[lead.origem] || { variant: 'secondary', label: lead.origem };
@@ -88,7 +89,7 @@ export function LeadCard({ lead, onClick, onDragStart, onDragEnd }: LeadCardProp
               </DropdownMenuItem>
               <DropdownMenuSeparator />
               <DropdownMenuItem>
-                <Duplicate className="h-4 w-4 mr-2" />
+                <Copy className="h-4 w-4 mr-2" />
                 Duplicar
               </DropdownMenuItem>
               <DropdownMenuSeparator />

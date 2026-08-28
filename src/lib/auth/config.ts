@@ -40,6 +40,10 @@ export const authOptions: NextAuthOptions = {
           name: user.name,
           image: user.image,
           role: user.role,
+          // Escopo de tenant (Lab-only). Pode ser null: nesse caso o claim
+          // `orgId` NÃO é emitido no JWT (fail-closed). Ver
+          // docs/contracts/JWT_IDENTITY_CONTRACT.md.
+          organizationId: user.organizationId,
         };
       },
     }),
@@ -48,14 +52,26 @@ export const authOptions: NextAuthOptions = {
     async jwt({ token, user }) {
       if (user) {
         token.id = user.id;
-        token.role = (user as any).role;
+        token.role = (user as { role: string }).role;
+        // Fail-closed: só carrega o claim quando existe escopo de tenant.
+        // Ausência de orgId ⇒ claim omitido ⇒ API rejeita fora do Lab.
+        const organizationId = (user as { organizationId?: string | null }).organizationId;
+        if (organizationId) {
+          token.orgId = organizationId;
+        } else {
+          delete token.orgId;
+        }
       }
       return token;
     },
     async session({ session, token }) {
       if (session.user) {
-        (session.user as any).id = token.id;
-        (session.user as any).role = token.role;
+        session.user.id = token.id;
+        session.user.role = token.role;
+        // Só expõe orgId na sessão quando o claim está presente no JWT.
+        if (token.orgId) {
+          session.user.orgId = token.orgId;
+        }
       }
       return session;
     },

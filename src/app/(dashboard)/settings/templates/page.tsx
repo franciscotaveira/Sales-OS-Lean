@@ -267,7 +267,7 @@ export default function TemplatesPage() {
         </div>
         
         {/* Tabs */}
-        <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
+        <Tabs value={activeTab} onValueChange={(value) => setActiveTab(value as typeof activeTab)} className="w-full">
           <TabsList>
             <TabsTrigger value="list">Lista ({templates.length})</TabsTrigger>
             {activeTab !== 'list' && <TabsTrigger value="list" onClick={resetForm}>Voltar</TabsTrigger>}
@@ -304,7 +304,7 @@ export default function TemplatesPage() {
                       <div className="flex flex-wrap gap-2">
                         {template.variables.map((v) => (
                           <Badge key={v.index} variant="secondary" size="sm" className="gap-1">
-                            {{v.index}} {v.label}
+                            {`{{${v.index}}}`} {v.label}
                             {v.required && <span className="text-rose-500">*</span>}
                           </Badge>
                         ))}
@@ -361,7 +361,7 @@ export default function TemplatesPage() {
                     />
                     <Select
                       value={formData.headerType || 'TEXT'}
-                      onValueChange={(v) => setFormData(prev => ({ ...prev, headerType: v }))}
+                      onValueChange={(v) => setFormData(prev => ({ ...prev, headerType: v as NonNullable<Template['headerType']> }))}
                     >
                       <SelectTrigger><SelectValue placeholder="Tipo de Cabeçalho" /></SelectTrigger>
                       <SelectContent>

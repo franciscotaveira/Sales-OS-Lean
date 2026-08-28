@@ -18,8 +18,7 @@ import {
   sortableKeyboardCoordinates,
   verticalListSortingStrategy,
 } from '@dnd-kit/sortable';
-import { autoScroll } from '@dnd-kit/utilities';
-import { Search, Filter, Funnel, Download, RefreshCw, Plus } from 'lucide-react';
+import { Search, Filter, Download, RefreshCw, Plus } from 'lucide-react';
 import { ScrollArea } from '@/components/ui/ScrollArea';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
@@ -345,7 +344,7 @@ export function KanbanBoard() {
       {/* Add/Edit Lead Form Modal */}
       {(isAddingLead || selectedLeadId) && (
         <LeadForm
-          lead={selectedLeadId ? leads.find(l => l.id === selectedLeadId) : null}
+          lead={selectedLeadId ? leads.find((lead) => lead.id === selectedLeadId) ?? null : null}
           onClose={() => { setIsAddingLead(false); setSelectedLead(null); }}
           onSubmit={selectedLeadId ? handleLeadUpdated : handleLeadCreated}
         />

@@ -1,5 +1,7 @@
 'use client';
 
+import * as React from 'react';
+
 import { DashboardLayout } from '@/components/layout/DashboardLayout';
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/Card';
 import { Badge } from '@/components/ui/Badge';
@@ -9,7 +11,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from '@/components/ui/Table';
 import { ScrollArea } from '@/components/ui/ScrollArea';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/Tabs';
-import { RefreshCw, Download, Search, Filter, AlertCircle, CheckCircle, Clock, RotateCcw } from 'lucide-react';
+import { RefreshCw, Download, Search, Filter, AlertCircle, CheckCircle, Clock, RotateCcw, MessageSquare, Send, CheckCheck, Eye, FileText, Phone, Volume2, Users, Target, Star, X } from 'lucide-react';
 import { useState, useMemo } from 'react';
 import { formatRelativeTime, cn } from '@/lib/utils/helpers';
 import type { WebhookEvent, WebhookEventType, WebhookStatus } from '@/lib/types';
@@ -49,8 +51,6 @@ const STATUS_CONFIG: Record<WebhookStatus, { variant: 'success' | 'destructive' 
   PENDING: { variant: 'warning', label: 'Pendente', icon: <Clock className="h-3.5 w-3.5" /> },
   PROCESSING: { variant: 'secondary', label: 'Processando', icon: <RotateCcw className="h-3.5 w-3.5 animate-spin" /> },
 };
-
-import { MessageSquare, Send, CheckCheck, Eye, FileText, Phone, Volume2, Users, Target, Star, AlertCircle, Clock, CheckCircle, RotateCcw } from 'lucide-react';
 
 export default function WebhooksPage() {
   const [events, setEvents] = useState(MOCK_WEBHOOK_EVENTS);

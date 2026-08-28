@@ -1,5 +1,7 @@
 'use client';
 
+import * as React from 'react';
+
 import { cn } from '@/lib/utils/helpers';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
@@ -15,7 +17,8 @@ import {
   Users,
   FileText,
   Bot,
-  Webhook
+  Webhook,
+  ChevronDown
 } from 'lucide-react';
 import { useAuthStore } from '@/lib/store/useAuthStore';
 
@@ -76,8 +79,8 @@ export function Sidebar() {
         {/* Navigation */}
         <nav className="flex-1 overflow-y-auto px-2 py-4 space-y-1" role="navigation" aria-label="Navegação principal">
           {navigation.map((item) => {
-            const isActive = pathname === item.href || (item.children && pathname.startsWith(item.href));
-            const hasActiveChild = item.children && item.children.some(child => pathname === child.href);
+            const isActive = pathname === item.href || Boolean(item.children && pathname.startsWith(item.href));
+            const hasActiveChild = Boolean(item.children && item.children.some(child => pathname === child.href));
             
             if (item.children) {
               return (

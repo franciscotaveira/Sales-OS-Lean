@@ -1,5 +1,7 @@
 'use client';
 
+import * as React from 'react';
+
 import { cn } from '@/lib/utils/helpers';
 import { useState } from 'react';
 import { X, User, Phone, Calendar, MapPin, DollarSign, Tag, MessageSquare, Phone as PhoneIcon, Mail, Truck, Star, ArrowLeft, ArrowRight } from 'lucide-react';
@@ -15,7 +17,7 @@ import { Avatar } from '@/components/ui/Avatar';
 import { Separator } from '@/components/ui/Separator';
 import { Label } from '@/components/ui/Label';
 import { Checkbox } from '@/components/ui/Checkbox';
-import { formatCurrency, formatPhone, formatDate, formatDateTime, getInitials } from '@/lib/utils/helpers';
+import { formatCurrency, formatPhone, formatDate, formatDateTime, formatRelativeTime, getInitials } from '@/lib/utils/helpers';
 import { usePipelineStore } from '@/lib/store/usePipelineStore';
 import type { Lead, LeadStage, LeadOrigin, ServiceType } from '@/lib/types';
 
@@ -141,13 +143,13 @@ export function LeadDetailModal({ lead, onClose, onUpdate, onDelete }: LeadDetai
                     placeholder="(49) 99999-9999"
                     required
                   />
-                  <Select value={formData.origem} onValueChange={(v) => setFormData(prev => ({ ...prev, origem: v }))}>
+                  <Select value={formData.origem} onValueChange={(v) => setFormData(prev => ({ ...prev, origem: v as LeadOrigin }))}>
                     <SelectTrigger><SelectValue placeholder="Origem" /></SelectTrigger>
                     <SelectContent>
                       {ORIGINS.map(o => <SelectItem key={o} value={o}>{originBadges[o]?.label || o}</SelectItem>)}
                     </SelectContent>
                   </Select>
-                  <Select value={formData.servico} onValueChange={(v) => setFormData(prev => ({ ...prev, servico: v }))}>
+                  <Select value={formData.servico} onValueChange={(v) => setFormData(prev => ({ ...prev, servico: v as ServiceType }))}>
                     <SelectTrigger><SelectValue placeholder="Serviço" /></SelectTrigger>
                     <SelectContent>
                       {SERVICES.map(s => <SelectItem key={s} value={s}>{serviceBadges[s]?.label || s}</SelectItem>)}
@@ -262,7 +264,7 @@ export function LeadDetailModal({ lead, onClose, onUpdate, onDelete }: LeadDetai
                       const isCurrent = stage === lead.etapa;
                       const isPast = index < currentStageIndex;
                       return (
-                        <div className={cn('flex items-center gap-3', isCurrent && 'bg-brand-50 dark:bg-brand-900/20 rounded-lg p-3')}>
+                        <div key={stage} className={cn('flex items-center gap-3', isCurrent && 'bg-brand-50 dark:bg-brand-900/20 rounded-lg p-3')}>
                           <div className={cn(
                             'flex-shrink-0 h-10 w-10 rounded-full flex items-center justify-center',
                             isPast ? 'bg-brand-600' : isCurrent ? 'bg-brand-600 ring-4 ring-brand-200 dark:ring-brand-800' : 'bg-slate-200 dark:bg-slate-700'

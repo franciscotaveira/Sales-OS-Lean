@@ -1,5 +1,7 @@
 'use client';
 
+import * as React from 'react';
+
 import { cn } from '@/lib/utils/helpers';
 import { formatCurrency, formatNumber } from '@/lib/utils/helpers';
 import { TrendingUp, TrendingDown, Minus, Target, Users, DollarSign, Clock, CheckCircle } from 'lucide-react';

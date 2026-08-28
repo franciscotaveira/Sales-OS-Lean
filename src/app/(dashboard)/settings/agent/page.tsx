@@ -11,7 +11,7 @@ import { Switch } from '@/components/ui/Switch';
 import { Label } from '@/components/ui/Label';
 import { Badge } from '@/components/ui/Badge';
 import { Avatar } from '@/components/ui/Avatar';
-import { Plus, Save, Trash2, Edit2, Copy, Bot, Zap, MessageSquare, Users, Clock, Shield } from 'lucide-react';
+import { Plus, Save, Trash2, Edit2, Copy, Bot, Zap, MessageSquare, Users, Clock, Shield, X } from 'lucide-react';
 import { useState } from 'react';
 import type { FAQItem, HandoffRule, AgentConfig } from '@/lib/types';
 
@@ -129,7 +129,7 @@ export default function AgentSettingsPage() {
         </Card>
         
         {/* Tabs */}
-        <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
+        <Tabs value={activeTab} onValueChange={(value) => setActiveTab(value as typeof activeTab)} className="w-full">
           <TabsList className="grid w-full grid-cols-4">
             <TabsTrigger value="persona"><Bot className="h-4 w-4 mr-2" />Persona</TabsTrigger>
             <TabsTrigger value="knowledge"><MessageSquare className="h-4 w-4 mr-2" />Knowledge Base</TabsTrigger>
@@ -450,8 +450,8 @@ export default function AgentSettingsPage() {
           <TabsContent value="analytics" className="space-y-6">
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
               <Card padding="md"><p className="text-sm text-slate-500">Conversas Totais</p><p className="text-3xl font-bold">1.234</p><p className="text-xs text-emerald-600">+12% vs semana</p></Card>
-              <Card padding="md"><p className="text-sm text-slate-500">Resolvidas pelo Agent</p><p className="text-3xl font-bold text-brand-600">87%</p><p className="text-xs text-emerald-600">Meta: >80%</p></Card>
-              <Card padding="md"><p className="text-sm text-slate-500">Taxa de Handoff</p><p className="text-3xl font-bold text-amber-600">13%</p><p className="text-xs text-rose-600">Meta: <15%</p></Card>
+              <Card padding="md"><p className="text-sm text-slate-500">Resolvidas pelo Agent</p><p className="text-3xl font-bold text-brand-600">87%</p><p className="text-xs text-emerald-600">Meta: &gt;80%</p></Card>
+              <Card padding="md"><p className="text-sm text-slate-500">Taxa de Handoff</p><p className="text-3xl font-bold text-amber-600">13%</p><p className="text-xs text-rose-600">Meta: &lt;15%</p></Card>
               <Card padding="md"><p className="text-sm text-slate-500">Satisfação (👍/👎)</p><p className="text-3xl font-bold text-emerald-600">4.7/5</p><p className="text-xs text-emerald-600">128 avaliações</p></Card>
             </div>
             
